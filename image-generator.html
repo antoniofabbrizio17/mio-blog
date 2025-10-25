@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generatore di Immagini AI - Blog Innovativo</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Stili specifici per il generatore di immagini */
+        .generator-container {
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            margin: 30px auto;
+            max-width: 900px;
+        }
+
+        .generator-title {
+            color: #333;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .generator-subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #333;
+        }
+
+        .form-group input[type="text"],
+        .form-group textarea,
+        .form-group select,
+        .form-group input[type="number"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn-generate {
+            background: linear-gradient(135deg, #77d4e0 0%, #5cb3c1 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .btn-generate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(119, 212, 224, 0.4);
+        }
+
+        .btn-generate:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .image-result {
+            margin-top: 30px;
+            text-align: center;
+            display: none;
+        }
+
+        .image-result.show {
+            display: block;
+        }
+
+        .generated-image {
+            max-width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 5px 25px rgba(0, 0, 0, 0.2);
+            margin: 20px 0;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #77d4e0;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .btn-download {
+            background: #4CAF50;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-download:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .btn-new {
+            background: #ff9800;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-new:hover {
+            background: #e68900;
+            transform: translateY(-2px);
+        }
+
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #77d4e0;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .info-box h4 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .info-box ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .error-message {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            color: #c62828;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Il Mio Blog Innovativo</h1>
+            <nav>
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="#">Chi Sono</a></li>
+                    <li><a href="#">Articoli</a></li>
+                    <li><a href="image-generator.html">Generatore AI</a></li>
+                    <li><a href="#">Contatti</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <div class="generator-container">
+                <h2 class="generator-title">Generatore di Immagini AI</h2>
+                <p class="generator-subtitle">Trasforma il tuo testo in immagini straordinarie usando l'intelligenza artificiale</p>
+
+                <div class="info-box">
+                    <h4>Come usare:</h4>
+                    <ul>
+                        <li>Descrivi l'immagine che vuoi creare nel modo più dettagliato possibile</li>
+                        <li>Scegli le dimensioni e il modello AI</li>
+                        <li>Clicca su "Genera Immagine" e attendi qualche secondo</li>
+                        <li>Scarica la tua immagine generata!</li>
+                    </ul>
+                </div>
+
+                <form id="imageForm">
+                    <div class="form-group">
+                        <label for="prompt">Descrizione dell'immagine (Prompt) *</label>
+                        <textarea
+                            id="prompt"
+                            name="prompt"
+                            placeholder="Es: Un gatto astronauta nello spazio, stile cartoon colorato, alta qualità"
+                            required
+                        ></textarea>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="width">Larghezza (px)</label>
+                            <input type="number" id="width" name="width" value="1024" min="256" max="2048" step="64">
+                        </div>
+                        <div class="form-group">
+                            <label for="height">Altezza (px)</label>
+                            <input type="number" id="height" name="height" value="1024" min="256" max="2048" step="64">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="model">Modello AI</label>
+                            <select id="model" name="model">
+                                <option value="flux">Flux (Bilanciato)</option>
+                                <option value="flux-realism">Flux Realism (Fotorealistico)</option>
+                                <option value="turbo">Turbo (Veloce)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="seed">Seed (opzionale - per riproducibilità)</label>
+                            <input type="number" id="seed" name="seed" placeholder="Lascia vuoto per casuale">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-generate" id="generateBtn">
+                        Genera Immagine
+                    </button>
+                </form>
+
+                <div class="error-message" id="errorMessage"></div>
+
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Generazione in corso... Attendi qualche secondo</p>
+                </div>
+
+                <div class="image-result" id="imageResult">
+                    <h3>Immagine Generata</h3>
+                    <img id="generatedImage" class="generated-image" alt="Immagine generata">
+                    <div>
+                        <button class="btn-download" id="downloadBtn">Scarica Immagine</button>
+                        <button class="btn-new" id="newImageBtn">Genera Nuova Immagine</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Il Mio Blog Innovativo. Tutti i diritti riservati.</p>
+        </div>
+    </footer>
+
+    <script src="pollinations-ai.js"></script>
+    <script>
+        // Inizializza la libreria Pollinations AI
+        const ai = new PollinationsAI();
+
+        // Elementi DOM
+        const form = document.getElementById('imageForm');
+        const generateBtn = document.getElementById('generateBtn');
+        const loading = document.getElementById('loading');
+        const imageResult = document.getElementById('imageResult');
+        const generatedImage = document.getElementById('generatedImage');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const newImageBtn = document.getElementById('newImageBtn');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // Gestione del form
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            // Ottieni i valori dal form
+            const prompt = document.getElementById('prompt').value.trim();
+            const width = parseInt(document.getElementById('width').value);
+            const height = parseInt(document.getElementById('height').value);
+            const model = document.getElementById('model').value;
+            const seedInput = document.getElementById('seed').value;
+            const seed = seedInput ? parseInt(seedInput) : null;
+
+            // Nascondi messaggi precedenti
+            errorMessage.classList.remove('show');
+            imageResult.classList.remove('show');
+
+            // Mostra loading
+            loading.classList.add('show');
+            generateBtn.disabled = true;
+
+            try {
+                // Genera l'immagine
+                const imageUrl = await ai.generate(prompt, {
+                    width,
+                    height,
+                    model,
+                    seed
+                });
+
+                // Mostra l'immagine
+                generatedImage.src = imageUrl;
+                generatedImage.dataset.url = imageUrl;
+                imageResult.classList.add('show');
+
+            } catch (error) {
+                console.error('Errore:', error);
+                errorMessage.textContent = 'Errore durante la generazione dell\'immagine. Riprova.';
+                errorMessage.classList.add('show');
+            } finally {
+                // Nascondi loading
+                loading.classList.remove('show');
+                generateBtn.disabled = false;
+            }
+        });
+
+        // Download dell'immagine
+        downloadBtn.addEventListener('click', () => {
+            const imageUrl = generatedImage.dataset.url;
+            const prompt = document.getElementById('prompt').value.trim();
+            const filename = `ai-image-${Date.now()}.png`;
+
+            ai.downloadImage(imageUrl, filename);
+        });
+
+        // Nuova immagine
+        newImageBtn.addEventListener('click', () => {
+            imageResult.classList.remove('show');
+            document.getElementById('prompt').focus();
+        });
+
+        // Genera seed casuale
+        const seedInput = document.getElementById('seed');
+        seedInput.addEventListener('focus', () => {
+            if (!seedInput.value) {
+                seedInput.placeholder = `Es: ${ai.randomSeed()}`;
+            }
+        });
+    </script>
+</body>
+</html>
