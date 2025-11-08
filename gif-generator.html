@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generatore GIF</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .upload-section {
+            margin-bottom: 30px;
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        .file-input-wrapper input[type=file] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 20px;
+            background: #667eea;
+            color: white;
+            text-align: center;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1.1em;
+        }
+
+        .file-input-label:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .info-section {
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        input[type="text"],
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border 0.3s;
+        }
+
+        input[type="text"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .preview-section {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        #preview {
+            border: 3px dashed #ddd;
+            border-radius: 10px;
+            max-width: 100%;
+            min-height: 300px;
+            background: #f9f9f9;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+
+        button {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .btn-generate {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-generate:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-download {
+            background: #48bb78;
+            color: white;
+            display: none;
+        }
+
+        .btn-download:hover {
+            background: #38a169;
+            transform: translateY(-2px);
+        }
+
+        .btn-generate:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .status {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .status.loading {
+            background: #bee3f8;
+            color: #2c5282;
+            display: block;
+        }
+
+        .status.success {
+            background: #c6f6d5;
+            color: #22543d;
+            display: block;
+        }
+
+        .status.error {
+            background: #fed7d7;
+            color: #742a2a;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎨 Generatore GIF</h1>
+
+        <div class="upload-section">
+            <div class="file-input-wrapper">
+                <input type="file" id="imageUpload" accept="image/*">
+                <label for="imageUpload" class="file-input-label">
+                    📁 Carica la tua foto
+                </label>
+            </div>
+            <p id="fileName" style="margin-top: 10px; text-align: center; color: #666;"></p>
+        </div>
+
+        <div class="info-section">
+            <div class="form-group">
+                <label for="title">Titolo:</label>
+                <input type="text" id="title" placeholder="Inserisci il titolo">
+            </div>
+
+            <div class="form-group">
+                <label for="subtitle">Sottotitolo:</label>
+                <input type="text" id="subtitle" placeholder="Inserisci il sottotitolo">
+            </div>
+
+            <div class="form-group">
+                <label for="description">Descrizione:</label>
+                <textarea id="description" placeholder="Inserisci una descrizione"></textarea>
+            </div>
+        </div>
+
+        <div class="preview-section">
+            <h3 style="margin-bottom: 15px; color: #555;">Anteprima:</h3>
+            <canvas id="preview"></canvas>
+        </div>
+
+        <div class="button-group">
+            <button class="btn-generate" id="generateBtn" disabled>Genera GIF</button>
+            <button class="btn-download" id="downloadBtn">Scarica GIF</button>
+        </div>
+
+        <div class="status" id="status"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.js"></script>
+    <script>
+        let uploadedImage = null;
+        let generatedGifBlob = null;
+
+        const imageUpload = document.getElementById('imageUpload');
+        const fileName = document.getElementById('fileName');
+        const titleInput = document.getElementById('title');
+        const subtitleInput = document.getElementById('subtitle');
+        const descriptionInput = document.getElementById('description');
+        const preview = document.getElementById('preview');
+        const ctx = preview.getContext('2d');
+        const generateBtn = document.getElementById('generateBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const status = document.getElementById('status');
+
+        // Handle image upload
+        imageUpload.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                fileName.textContent = `File selezionato: ${file.name}`;
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const img = new Image();
+                    img.onload = function() {
+                        uploadedImage = img;
+                        generateBtn.disabled = false;
+                        updatePreview();
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Update preview when text changes
+        [titleInput, subtitleInput, descriptionInput].forEach(input => {
+            input.addEventListener('input', updatePreview);
+        });
+
+        function updatePreview() {
+            if (!uploadedImage) return;
+
+            const maxWidth = 600;
+            const maxHeight = 600;
+            let width = uploadedImage.width;
+            let height = uploadedImage.height;
+
+            // Scale image to fit
+            if (width > maxWidth || height > maxHeight) {
+                const ratio = Math.min(maxWidth / width, maxHeight / height);
+                width *= ratio;
+                height *= ratio;
+            }
+
+            preview.width = width;
+            preview.height = height;
+
+            // Draw image
+            ctx.drawImage(uploadedImage, 0, 0, width, height);
+
+            // Add semi-transparent overlay for text
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+            ctx.fillRect(0, height - 180, width, 180);
+
+            // Draw text
+            ctx.fillStyle = 'white';
+            ctx.textAlign = 'center';
+
+            const title = titleInput.value || 'Titolo';
+            const subtitle = subtitleInput.value || 'Sottotitolo';
+            const description = descriptionInput.value || 'Descrizione';
+
+            // Title
+            ctx.font = 'bold 28px Arial';
+            ctx.fillText(title, width / 2, height - 135);
+
+            // Subtitle
+            ctx.font = 'bold 20px Arial';
+            ctx.fillText(subtitle, width / 2, height - 100);
+
+            // Description
+            ctx.font = '16px Arial';
+            const words = description.split(' ');
+            let line = '';
+            let y = height - 70;
+
+            for (let word of words) {
+                const testLine = line + word + ' ';
+                const metrics = ctx.measureText(testLine);
+                if (metrics.width > width - 40 && line !== '') {
+                    ctx.fillText(line, width / 2, y);
+                    line = word + ' ';
+                    y += 22;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line, width / 2, y);
+        }
+
+        // Generate GIF
+        generateBtn.addEventListener('click', async function() {
+            if (!uploadedImage) {
+                showStatus('error', 'Carica prima un\'immagine!');
+                return;
+            }
+
+            showStatus('loading', 'Generazione GIF in corso...');
+            generateBtn.disabled = true;
+
+            try {
+                // Create GIF encoder
+                const gif = new GIF({
+                    workers: 2,
+                    quality: 10,
+                    width: preview.width,
+                    height: preview.height,
+                    workerScript: 'https://cdn.jsdelivr.net/npm/gif.js@0.2.0/dist/gif.worker.js'
+                });
+
+                // Create frames for animation
+                const numFrames = 30;
+                const title = titleInput.value || 'Titolo';
+                const subtitle = subtitleInput.value || 'Sottotitolo';
+                const description = descriptionInput.value || 'Descrizione';
+
+                for (let i = 0; i < numFrames; i++) {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = preview.width;
+                    canvas.height = preview.height;
+                    const context = canvas.getContext('2d');
+
+                    // Draw base image
+                    context.drawImage(uploadedImage, 0, 0, canvas.width, canvas.height);
+
+                    // Animate overlay appearance
+                    const progress = Math.min(1, i / 15);
+                    context.fillStyle = `rgba(0, 0, 0, ${0.6 * progress})`;
+                    context.fillRect(0, canvas.height - 180, canvas.width, 180);
+
+                    // Draw text with fade-in effect
+                    context.fillStyle = `rgba(255, 255, 255, ${progress})`;
+                    context.textAlign = 'center';
+
+                    context.font = 'bold 28px Arial';
+                    context.fillText(title, canvas.width / 2, canvas.height - 135);
+
+                    context.font = 'bold 20px Arial';
+                    context.fillText(subtitle, canvas.width / 2, canvas.height - 100);
+
+                    context.font = '16px Arial';
+                    const words = description.split(' ');
+                    let line = '';
+                    let y = canvas.height - 70;
+
+                    for (let word of words) {
+                        const testLine = line + word + ' ';
+                        const metrics = context.measureText(testLine);
+                        if (metrics.width > canvas.width - 40 && line !== '') {
+                            context.fillText(line, canvas.width / 2, y);
+                            line = word + ' ';
+                            y += 22;
+                        } else {
+                            line = testLine;
+                        }
+                    }
+                    context.fillText(line, canvas.width / 2, y);
+
+                    // Add frame to GIF (delay in ms)
+                    gif.addFrame(canvas, {delay: i < 15 ? 50 : 1000});
+                }
+
+                // Render GIF
+                gif.on('finished', function(blob) {
+                    generatedGifBlob = blob;
+                    showStatus('success', 'GIF generata con successo!');
+                    downloadBtn.style.display = 'inline-block';
+                    generateBtn.disabled = false;
+
+                    // Show preview of generated GIF
+                    const url = URL.createObjectURL(blob);
+                    const img = new Image();
+                    img.onload = function() {
+                        ctx.clearRect(0, 0, preview.width, preview.height);
+                        ctx.drawImage(img, 0, 0);
+                    };
+                    img.src = url;
+                });
+
+                gif.render();
+
+            } catch (error) {
+                console.error(error);
+                showStatus('error', 'Errore durante la generazione: ' + error.message);
+                generateBtn.disabled = false;
+            }
+        });
+
+        // Download GIF
+        downloadBtn.addEventListener('click', function() {
+            if (generatedGifBlob) {
+                const url = URL.createObjectURL(generatedGifBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'mia-gif.gif';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+        });
+
+        function showStatus(type, message) {
+            status.className = 'status ' + type;
+            status.textContent = message;
+        }
+    </script>
+</body>
+</html>
